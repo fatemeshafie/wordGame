@@ -1,0 +1,123 @@
+using System;
+using System.Collections.Generic;
+
+namespace WordGameProject
+{
+    class Word
+    {
+        public string Text;
+        public List<string> Hints;
+    }
+
+    class Program
+    {
+        static Random random = new Random();
+
+        static void Main(string[] args)
+        {
+            List<Word> words = new List<Word>()
+            {
+                new Word { Text = "کامپیوتر", Hints = new List<string> { "وسیله برای پردازش اطلاعات", "8 حرف دارد", "ابزار دیجیتال", "رنگ ثابت ندارد" } },
+                new Word { Text = "برنامه نویسی", Hints = new List<string> { "فرآیند نوشتن کد", "11 حرف دارد", "کار ذهنی", "به کامپیوتر مرتبط است" } },
+                new Word { Text = "کیبورد", Hints = new List<string> { "وسیله ای برای تایپ", "6 حرف دارد", "پرکاربرد", "اغلب سیاه است" } },
+                new Word { Text = "اینترنت", Hints = new List<string> { "شبکه جهانی اطلاعات", "7 حرف دارد", "مکان مجازی", "با کابل یا وای‌فای کار می‌کند" } },
+                new Word { Text = "گل", Hints = new List<string> { "گیاه زیبا", "2 حرف دارد", "معمولاً رنگی است", "بوی خوبی دارد" } },
+                new Word { Text = "کتاب", Hints = new List<string> { "حاوی صفحات نوشته", "4 حرف دارد", "برای مطالعه", "قابل چاپ است" } },
+                new Word { Text = "لباس", Hints = new List<string> { "برای پوشیدن", "4 حرف دارد", "انواع مختلف دارد", "معمولاً پارچه‌ای است" } },
+                new Word { Text = "کلاه", Hints = new List<string> { "برای سر", "4 حرف دارد", "محافظت می‌کند", "می‌تواند رنگارنگ باشد" } },
+                new Word { Text = "شارژر", Hints = new List<string> { "برای باتری", "5 حرف دارد", "وسیله الکترونیکی", "معمولاً سیمی است" } },
+                new Word { Text = "تابستان", Hints = new List<string> { "یک فصل", "8 حرف دارد", "گرم است", "پس از بهار" } },
+                new Word { Text = "گیتار", Hints = new List<string> { "ابزار موسیقی", "5 حرف دارد", "با سیم نواخته می‌شود", "موسیقی ملایم می‌سازد" } },
+                new Word { Text = "دانشگاه", Hints = new List<string> { "محل تحصیل عالی", "8 حرف دارد", "محل یادگیری", "دانشجو دارد" } },
+                new Word { Text = "درخت", Hints = new List<string> { "گیاه بزرگ", "4 حرف دارد", "برگ و شاخه دارد", "محیط زیست را سالم نگه می‌دارد" } },
+                new Word { Text = "کلبه", Hints = new List<string> { "خانه کوچک", "4 حرف دارد", "معمولاً روستایی است", "چوبی ساخته می‌شود" } },
+                new Word { Text = "رشت", Hints = new List<string> { "شهر شمال ایران", "3 حرف دارد", "مکان بارانی", "به غذاهای محلی مشهور است" } },
+                new Word { Text = "تهران", Hints = new List<string> { "پایتخت ایران", "5 حرف دارد", "پرجمعیت", "برج میلاد" } },
+                new Word { Text = "زندگی", Hints = new List<string> { "وجود ما", "6 حرف دارد", "پُر از اتفاقات", "بی‌تکرار است" } },
+                new Word { Text = "آزادی", Hints = new List<string> { "حس استقلال", "5 حرف دارد", "حق انسان", "مخالف محدودیت" } }
+            };
+
+
+            while (true)
+            {
+                Console.Clear();
+                Console.WriteLine("---- بازی حدس کلمه ----");
+
+                Word selectedWord = words[random.Next(words.Count)];
+
+                char[] displayWord = new string('_', selectedWord.Text.Length).ToCharArray();
+
+                int firstLetterIndex = 0;
+                displayWord[firstLetterIndex] = selectedWord.Text[firstLetterIndex];
+
+                List<int> revealedHints = new List<int>();
+                List<int> revealedLetters = new List<int> { firstLetterIndex };
+
+                int hintIndex = random.Next(selectedWord.Hints.Count);
+                Console.WriteLine("راهنما: " + selectedWord.Hints[hintIndex]);
+                revealedHints.Add(hintIndex);
+
+                int attempts = 3;
+                bool isWin = false;
+
+                while (attempts > 0)
+                {
+                    Console.WriteLine("\nکلمه: " + string.Join(" ", displayWord));
+                    Console.Write("حدس شما: ");
+                    string guess = Console.ReadLine();
+
+                    if (guess == selectedWord.Text)
+                    {
+                        Console.WriteLine("\n تبریک! درست حدس زدید!");
+                        isWin = true;
+                        break;
+                    }
+                    else
+                    {
+                        attempts--;
+                        Console.WriteLine("\nاشتباه بود! تلاش باقی مانده: " + attempts);
+
+                        if (attempts > 0)
+                        {
+                            List<int> remainingHints = new List<int>();
+                            for (int i = 0; i < selectedWord.Hints.Count; i++)
+                                if (!revealedHints.Contains(i))
+                                    remainingHints.Add(i);
+
+                            if (remainingHints.Count > 0)
+                            {
+                                int newHintIndex = remainingHints[random.Next(remainingHints.Count)];
+                                Console.WriteLine("راهنما: " + selectedWord.Hints[newHintIndex]);
+                                revealedHints.Add(newHintIndex);
+                            }
+
+                            List<int> hiddenIndexes = new List<int>();
+                            for (int i = 0; i < selectedWord.Text.Length; i++)
+                                if (!revealedLetters.Contains(i))
+                                    hiddenIndexes.Add(i);
+
+                            if (hiddenIndexes.Count > 0)
+                            {
+                                int letterIndex = hiddenIndexes[random.Next(hiddenIndexes.Count)];
+                                displayWord[letterIndex] = selectedWord.Text[letterIndex];
+                                revealedLetters.Add(letterIndex);
+                            }
+                        }
+                    }
+                }
+
+                if (!isWin)
+                {
+                    Console.WriteLine("\n باختید!");
+                    Console.WriteLine("کلمه صحیح: " + selectedWord.Text);
+                }
+
+                Console.WriteLine("\n1- بازی دوباره");
+                Console.WriteLine("2- خروج");
+                string choice = Console.ReadLine();
+                if (choice == "2")
+                    break;
+            }
+        }
+    }
+}
